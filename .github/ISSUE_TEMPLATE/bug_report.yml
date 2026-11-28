@@ -1,0 +1,39 @@
+name: Bug report
+description: Something formats, validates or behaves wrongly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you typed or pasted, what you saw, and what you expected.
+      placeholder: |
+        Typed "+1 242 555 0123" in a phone field, expected Bahamas, got United States.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: The options you passed to Fieldsmith or PhoneInput.
+      render: js
+      placeholder: "new Fieldsmith('#tel', { phone: { display: 'international' } })"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Fieldsmith version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Browser, OS and locale
+      placeholder: Chrome 131 on Android 15, de-DE
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Credit card, Phone, Country picker, Number / currency, Date / time, IBAN, National ID, Pattern / blocks, Caret / typing, Other]

@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Build and test
+        run: npm test
+      - name: Check that dist/ and demo/ are committed and up to date
+        run: |
+          npm run build:demo
+          git diff --exit-code -- dist demo || (echo "::error::Run 'npm run build:demo' and commit the result." && exit 1)
+      - name: Bundle size
+        if: matrix.node == 22
+        run: |
+          echo "### Bundle size" >> "$GITHUB_STEP_SUMMARY"
+          echo "fieldsmith.js: $(wc -c < dist/fieldsmith.js) bytes, $(gzip -c dist/fieldsmith.js | wc -c) bytes gzipped" >> "$GITHUB_STEP_SUMMARY"
