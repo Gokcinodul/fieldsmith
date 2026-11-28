@@ -17,13 +17,13 @@
     "iban",
     "cleave"
   ],
-  "homepage": "https://__OWNER__.github.io/__REPO__/",
+  "homepage": "https://Gokcinodul.github.io/fieldsmith/",
   "bugs": {
-    "url": "https://github.com/__OWNER__/__REPO__/issues"
+    "url": "https://github.com/Gokcinodul/fieldsmith/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/__OWNER__/__REPO__.git"
+    "url": "git+https://github.com/Gokcinodul/fieldsmith.git"
   },
   "license": "MIT",
   "main": "dist/fieldsmith.js",

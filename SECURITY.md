@@ -6,7 +6,7 @@ The latest minor release receives security fixes.
 
 ## Reporting a vulnerability
 
-Please report privately through [GitHub security advisories](https://github.com/__OWNER__/__REPO__/security/advisories/new) instead of opening a public issue. Include the version, the options used and a minimal reproduction. You can expect a first reply within a week.
+Please report privately through [GitHub security advisories](https://github.com/Gokcinodul/fieldsmith/security/advisories/new) instead of opening a public issue. Include the version, the options used and a minimal reproduction. You can expect a first reply within a week.
 
 ## Scope
 
