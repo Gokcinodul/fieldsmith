@@ -5,7 +5,7 @@
 [![gzip size](https://img.shields.io/badge/gzip-21%20KB-blue.svg)](dist/fieldsmith.js)
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Format input fields as users type, for every locale.** · [Live demo](https://Gokcinodul.github.io/fieldsmith/)
+**Format input fields as users type, for every locale.** · [Live demo](https://Gokcinodul.github.io/fieldsmith/) · Developed by **Ruubiko**
 
 Credit cards, phone numbers for every country (with a searchable country picker), locale-aware numbers, currency and dates, IBAN, national IDs and your own patterns. One file, zero dependencies, about 21 KB gzipped, TypeScript types included.
 
@@ -228,6 +228,15 @@ Source lives in `src/core.js`; `scripts/build.js` wraps it as UMD (`dist/fieldsm
 
 > Formatting helps people read what they type. It does not replace server-side validation.
 
+## Developer
+
+Fieldsmith is developed and maintained by **Ruubiko**.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Gokcinodul/fieldsmith/main/assets/ruubiko-logo-light.png">
+  <img src="https://raw.githubusercontent.com/Gokcinodul/fieldsmith/main/assets/ruubiko-logo-dark.png" alt="Ruubiko" width="180">
+</picture>
+
 ## License
 
-MIT
+MIT © Ruubiko

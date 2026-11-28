@@ -1,6 +1,6 @@
 /*!
  * Fieldsmith v1.0.0 — format input fields as users type, for every locale.
- * (c) 2026 Fieldsmith contributors · MIT License
+ * (c) 2026 Ruubiko · MIT License
  */
 const Fieldsmith = (function () {
   'use strict';

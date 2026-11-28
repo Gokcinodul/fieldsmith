@@ -25,6 +25,7 @@
     "type": "git",
     "url": "git+https://github.com/Gokcinodul/fieldsmith.git"
   },
+  "author": "Ruubiko",
   "license": "MIT",
   "main": "dist/fieldsmith.js",
   "module": "dist/fieldsmith.mjs",
