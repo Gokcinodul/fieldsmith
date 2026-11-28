@@ -1,0 +1,26 @@
+name: Country or format request
+description: A phone layout, national ID, card network or locale that should be supported or corrected
+labels: [format]
+body:
+  - type: input
+    id: country
+    attributes:
+      label: Country or region (ISO code)
+      placeholder: DE
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Correctly formatted examples
+      description: Please use public test or example numbers, never someone's real data.
+      placeholder: |
+        +49 30 12345678 (Berlin landline)
+        +49 151 23456789 (mobile)
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      description: A numbering plan, regulator page or standard that documents the format.

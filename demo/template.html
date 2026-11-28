@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldsmith</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise, confident; a library's front page that proves itself by working
+   IDEA: a departures board: every format is a row, and switching the locale changes every row at once
+   PICTURE: a live card that redraws as you type, beside a locale switcher that reformats the page
+   COLOUR and TYPE: white, black, signal red #e4002b, one grey; Archivo wide 800 + JetBrains Mono for values
+   LAYOUT: hard left edge, thick top rule, ruled board of rows, code and API below */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f2f2f2);--grey:light-dark(#666,#9a9a9a);--line:light-dark(#e3e3e3,#262626);--red:#e4002b;--field:light-dark(#f5f5f5,#171717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+html{scroll-padding-top:72px}
+h1{font-stretch:112%;font-weight:800;font-size:52px;line-height:1.05;margin:0;letter-spacing:-.02em}
+h1 b{color:var(--red)}
+h2{font-stretch:112%;font-weight:800;font-size:32px;line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--grey);margin:0 0 22px;max-width:62ch}
+.lead{font-size:17px;max-width:54ch;margin:14px 0 0}
+.top{border-top:10px solid var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 0;padding:0;list-style:none;font-size:14px;font-weight:600}
+.facts li::before{content:"";display:inline-block;width:8px;height:8px;background:var(--red);margin-right:8px;vertical-align:1px}
+.locales{margin-top:28px}
+.locales p{margin:0 0 10px;font-size:14px;color:var(--grey)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.copy:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.seg small{font-weight:400;opacity:.7;margin-left:6px}
+/* card */
+.stage{display:grid;gap:14px}
+.card{position:relative;aspect-ratio:1.586;border-radius:18px;padding:clamp(18px,3vw,28px);color:#fff;background:linear-gradient(135deg,#1c1c1c,#000 65%);box-shadow:0 30px 50px -25px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15);overflow:hidden;transition:background .5s}
+.card::after{content:"";position:absolute;right:-30%;top:-40%;width:90%;height:160%;background:radial-gradient(closest-side,rgba(255,255,255,.12),transparent);pointer-events:none}
+.card[data-t=visa]{background:linear-gradient(135deg,#1434cb,#0a1a66)}
+.card[data-t=mastercard]{background:linear-gradient(135deg,#2d2d2d,#121212)}
+.card[data-t=troy]{background:linear-gradient(135deg,#00a6a6,#00525e)}
+.card[data-t=amex]{background:linear-gradient(135deg,#2e77bb,#174a78)}
+.card[data-t=rupay]{background:linear-gradient(135deg,#f07b1d,#1b4f9c)}
+.card[data-t=mir]{background:linear-gradient(135deg,#0f754e,#063d29)}
+.card[data-t=jcb]{background:linear-gradient(135deg,#0e4c96,#d01e2f)}
+.card[data-t=unionpay]{background:linear-gradient(135deg,#d71f26,#00447c)}
+.card[data-t=elo],.card[data-t=hipercard],.card[data-t=discover],.card[data-t=diners],.card[data-t=maestro]{background:linear-gradient(135deg,#444,#161616)}
+.chip{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#e9d28b,#b8964a);margin-bottom:clamp(14px,4vw,34px)}
+.cnum{font-family:"JetBrains Mono",monospace;font-size:clamp(17px,3vw,28px);letter-spacing:.06em;white-space:nowrap;min-height:1.3em}
+.crow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;position:absolute;left:clamp(18px,3vw,28px);right:clamp(18px,3vw,28px);bottom:clamp(16px,3vw,24px)}
+.crow small{display:block;font-size:13px;opacity:.7}
+.brand{font-stretch:125%;font-weight:800;font-size:clamp(16px,2.6vw,22px);text-transform:uppercase;white-space:nowrap}
+.big{width:100%;font:600 20px "JetBrains Mono",monospace;padding:14px 16px;min-height:56px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0;outline:none}
+.big:focus,.board input:focus{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
+.tries{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:var(--grey)}
+.tries button{font:inherit;color:var(--ink);background:none;border:0;border-bottom:1.5px solid var(--line);padding:6px 0;min-height:32px;cursor:pointer}
+.status{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--grey)}
+.status b{color:var(--ink);font-family:"JetBrains Mono",monospace;font-weight:600}
+/* board */
+.board{width:100%;border-collapse:collapse}
+.board th{text-align:left;font-size:14px;font-weight:600;color:var(--grey);padding:10px 12px;border-bottom:3px solid var(--ink)}
+.board td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.board td:first-child{font-stretch:112%;font-weight:800;font-size:18px;width:15%}
+.board td:first-child span{display:block;font-stretch:100%;font-weight:400;font-size:13px;color:var(--grey)}
+.raw{font-family:"JetBrains Mono",monospace;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.ok{display:inline-block;min-width:64px;font-size:13px;font-weight:700;padding:3px 8px;text-align:center;border:1.5px solid var(--line);color:var(--grey);white-space:nowrap}
+.ok.yes{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ok.no{border-color:var(--red);color:var(--red)}
+.opt code{font-size:13px;color:var(--grey)}
+.note{font-size:13px;color:var(--grey);margin-top:12px}
+.board input:not(.fs-tel__search){width:100%;font:16px "JetBrains Mono",monospace;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:0;outline:none}
+.board,.phonebox{--fs-tel-border:1.5px solid var(--line);--fs-tel-radius:0;--fs-tel-panel-bg:var(--bg);--fs-tel-panel-fg:var(--ink);--fs-tel-btn-bg:var(--field);--fs-tel-active:color-mix(in srgb,var(--red) 14%,transparent);--fs-tel-accent:var(--red)}
+.phone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.phonebox{display:grid;gap:12px;padding:clamp(18px,3vw,28px);background:var(--field);border-top:6px solid var(--red)}
+.phonebox label{font-weight:700;font-size:15px}
+.phonebox{--fs-tel-border:2px solid var(--ink);--fs-tel-btn-bg:var(--bg)}
+.phonebox .fs-tel__btn{min-height:58px;font-size:18px;padding:0 14px}
+.phonebox .fs-tel__input{font:600 20px "JetBrains Mono",monospace;padding:14px 16px;min-height:58px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0;outline:none}
+.phonebox .fs-tel__input:focus{border-color:var(--red)}
+.phonebox .status b{word-break:break-all}
+/* code */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.code{position:relative;background:#0b0b0b;color:#eaeaea;padding:20px;padding-top:52px;border-left:6px solid var(--red)}
+.code h3{position:absolute;top:16px;left:20px;margin:0;font-size:14px;font-weight:600;color:#9a9a9a}
+.code pre{margin:0;font:14px/1.6 "JetBrains Mono",monospace}
+.code .c{color:#8a8a8a}.code .s{color:#ff8fa3}.code .k{color:#fff;font-weight:600}
+.copy{position:absolute;top:10px;right:10px;font:600 13px Archivo,sans-serif;background:#fff;color:#000;border:0;padding:8px 12px;min-height:36px;cursor:pointer}
+.api td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.api td:first-child{font-family:"JetBrains Mono",monospace;font-size:14px;white-space:nowrap;width:32%}
+footer{border-top:1px solid var(--line);color:var(--grey);font-size:14px}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+@media(max-width:900px){.hero,.cols,.phone{grid-template-columns:minmax(0,1fr)}h1{font-size:44px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--grey);font-size:13px;font-weight:400;font-stretch:100%}.stack td:empty{display:none}.board td:first-child,.api td:first-child{width:auto;padding-inline-start:0;white-space:normal}.board td:first-child::before,.api td:first-child::before{display:none}.raw{max-width:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band top">
+  <div class="wrap hero">
+    <div>
+      <h1>Field<b>smith</b></h1>
+      <p class="lead">Formats input fields as people type, in the conventions of their own country. Card numbers split by network, phone numbers get their trunk prefix, amounts get the right separators and currency, and the caret never jumps.</p>
+      <ul class="facts"><li>Zero dependencies</li><li>21 KB gzipped</li><li>244 phone countries</li><li>13 card networks</li><li>TypeScript types</li></ul>
+      <div class="locales">
+        <p>Switch the locale. Every field on this page follows it.</p>
+        <div class="seg" id="seg" role="group" aria-label="Locale"></div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="card" id="card" data-t="unknown">
+        <div class="chip"></div>
+        <div class="cnum" id="cnum">•••• •••• •••• ••••</div>
+        <div class="crow"><div><small>Card holder</small>ALEX MORGAN</div><div class="brand" id="cbrand">Card</div></div>
+      </div>
+      <input class="big" id="bigcard" placeholder="Type a card number" autocomplete="off" aria-label="Card number">
+      <div class="tries" id="tries"><span>Try</span></div>
+      <div class="status"><span>Network <b id="ctype">—</b></span><span>Raw <b id="craw">—</b></span><span>Luhn <b id="cvalid">—</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="phone">
+  <div class="wrap phone">
+    <div>
+      <h2>Phone numbers for every country</h2>
+      <p class="sub">Pick a country, or type or paste a number with its + code and the flag follows. 244 countries and territories, shared codes such as +1, +7 and +44 told apart, country names in the visitor's language.</p>
+      <div class="tries" id="ptries"><span>Paste</span></div>
+    </div>
+    <div class="phonebox">
+      <label for="tel">Phone number</label>
+      <input id="tel" placeholder="Phone number">
+      <div class="status"><span>Country <b id="pc">—</b></span><span>E.164 <b id="pe">—</b></span><span>Valid <b id="pv">—</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="formats">
+  <div class="wrap">
+    <h2 id="boardtitle">Every format, live</h2>
+    <p class="sub">Type, paste or delete anywhere in a field. The raw column is what your server receives.</p>
+    <table class="board stack">
+      <thead><tr><th>Format</th><th>Try it</th><th>Raw value</th><th>Valid</th><th>Options</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note">Sample values are public test numbers, not real accounts or people.</p>
+  </div>
+</section>
+
+<section class="band" id="usage">
+  <div class="wrap">
+    <h2>Usage</h2>
+    <p class="sub">npm install fieldsmith, or drop dist/fieldsmith.js into a page. Source, issues and releases are on <a href="__REPO_URL__">GitHub</a>.</p>
+    <div class="cols">
+      <div class="code"><h3>JavaScript</h3><button class="copy" data-copy="c1">Copy</button><pre id="c1"><span class="k">import</span> Fieldsmith <span class="k">from</span> <span class="s">'fieldsmith'</span>;
+
+<span class="k">const</span> amount = <span class="k">new</span> Fieldsmith(<span class="s">'#amount'</span>, {
+  currency: <span class="s">'EUR'</span>,
+  locale: <span class="s">'de-DE'</span>,
+  onChange: ({ value, raw, valid }) =&gt; {}
+});
+amount.getRawValue();             <span class="c">// "1234.5"</span>
+amount.setOptions({ locale: <span class="s">'fr-FR'</span> });
+
+<span class="k">new</span> Fieldsmith(<span class="s">'#card'</span>, {
+  creditCard: <span class="k">true</span>,
+  onCardType: type =&gt; console.log(type)
+});
+
+<span class="k">new</span> Fieldsmith(<span class="s">'#tel'</span>, {
+  phone: { country: <span class="s">'GB'</span>, style: <span class="s">'international'</span> }
+});</pre></div>
+      <div class="code"><h3>HTML, server, custom</h3><button class="copy" data-copy="c2">Copy</button><pre id="c2"><span class="c">&lt;!-- no JavaScript to write --&gt;</span>
+&lt;input data-fieldsmith=<span class="s">"card"</span>&gt;
+&lt;input data-fieldsmith=<span class="s">"phone"</span> data-locale=<span class="s">"en-GB"</span>&gt;
+&lt;script&gt;Fieldsmith.auto();&lt;/script&gt;
+
+<span class="c">// no DOM needed (Node, workers)</span>
+Fieldsmith.format(<span class="s">'2125550123'</span>, { phone: { country: <span class="s">'US'</span> } });
+<span class="c">// "(212) 555-0123"</span>
+Fieldsmith.isValid(<span class="s">'DE89370400440532013000'</span>, <span class="s">'iban'</span>);
+<span class="c">// true</span>
+
+<span class="c">// your own format</span>
+Fieldsmith.register(<span class="s">'hexColor'</span>, () =&gt; ({
+  raw: s =&gt; s.replace(<span class="s">/[^0-9a-f]/gi</span>, <span class="s">''</span>).slice(0, 6),
+  format: r =&gt; r.toUpperCase(),
+  value: r =&gt; <span class="s">'#'</span> + r,
+  valid: r =&gt; r.length === 6
+}));</pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="api">
+  <div class="wrap">
+    <h2>API</h2>
+    <p class="sub">Full option tables are in the README.</p>
+    <table class="api board stack">
+      <thead><tr><th>Call</th><th>What it does</th></tr></thead>
+      <tbody id="apirows"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap" id="foot">Fieldsmith, MIT licensed.</div></footer>
+
+<script>/*FIELDSMITH*/</script>
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const $ = id => document.getElementById(id);
+
+  const LOCALES = [
+    { id:'en-US', name:'United States', cc:'US', cur:'USD', phone:'2125550123', id9:'US', idv:'123456789', iban:'GB82WEST12345698765432' },
+    { id:'en-GB', name:'United Kingdom', cc:'GB', cur:'GBP', phone:'7700900123', id9:'US', idv:'123456789', iban:'GB82WEST12345698765432' },
+    { id:'de-DE', name:'Deutschland', cc:'DE', cur:'EUR', phone:'15123456789', id9:'ES', idv:'12345678Z', iban:'DE89370400440532013000' },
+    { id:'fr-FR', name:'France', cc:'FR', cur:'EUR', phone:'612345678', id9:'ES', idv:'12345678Z', iban:'FR1420041010050500013M02606' },
+    { id:'ja-JP', name:'日本', cc:'JP', cur:'JPY', phone:'9012345678', id9:'CN', idv:'11010519491231002X', iban:'DE89370400440532013000' },
+    { id:'en-IN', name:'India', cc:'IN', cur:'INR', phone:'9876543210', id9:'IN', idv:'234123412346', iban:'GB82WEST12345698765432' },
+    { id:'pt-BR', name:'Brasil', cc:'BR', cur:'BRL', phone:'11987654321', id9:'BR', idv:'52998224725', iban:'BR1800360305000010009795493C1' },
+    { id:'tr-TR', name:'Türkiye', cc:'TR', cur:'TRY', phone:'5321234567', id9:'TR', idv:'10000000146', iban:'TR330006100519786457841326' }
+  ];
+
+  const ROWS = [
+    { name:'Phone', note: L => L.name, opt: L => ({ phone:{ country:L.cc } }), cfg: L => `phone: { country: '${L.cc}' }`, sample: L => L.phone },
+    { name:'Phone', note: () => 'international, any country', opt: L => ({ phone:{ country:L.cc, display:'international' } }), cfg: () => `display: 'international'`, sample: () => '+81 90 1234 5678' },
+    { name:'Amount', note: L => L.cur, opt: L => ({ currency:L.cur, locale:L.id }), cfg: L => `currency: '${L.cur}'`, keep:true, sample: () => 1250000.5 },
+    { name:'Number', note: L => L.id, opt: L => ({ number:true, locale:L.id }), cfg: () => `number: true`, keep:true, sample: () => 98765432.25 },
+    { name:'Date', note: L => L.id, opt: L => ({ date:true, locale:L.id }), cfg: () => `date: true`, date:true, sample: () => '' },
+    { name:'Expiry', note: () => 'card', opt: () => Fieldsmith.presets.expiry, cfg: () => `preset 'expiry'`, sample: () => '0929' },
+    { name:'Time', note: () => '24-hour', opt: () => ({ time:true, timePattern:['h','m','s'] }), cfg: () => `timePattern: ['h','m','s']`, sample: () => '' },
+    { name:'IBAN', note: L => '', opt: () => ({ iban:true }), cfg: () => `iban: true`, sample: L => L.iban },
+    { name:'National ID', note: L => L.id9, opt: L => ({ nationalId:L.id9 }), cfg: L => `nationalId: '${L.id9}'`, sample: L => L.idv },
+    { name:'Pattern', note: () => 'any shape', opt: () => ({ pattern:'AA-####-*', uppercase:true }), cfg: () => `pattern: 'AA-####-*'`, sample: () => 'ab20267' }
+  ];
+
+  const datesFor = L => {
+    const info = Fieldsmith.localeInfo(L.id), p = { d:'28', m:'11', Y:'2026' };
+    return info.dateOrder.map(k => p[k]).join('');
+  };
+
+  $('rows').innerHTML = ROWS.map((r, i) => `
+    <tr><td>${esc(r.name)}<span id="n${i}"></span></td>
+    <td><input id="f${i}" autocomplete="off" aria-label="${esc(r.name)}" placeholder="Type here"></td>
+    <td><div class="raw" id="r${i}">—</div></td>
+    <td><span class="ok" id="v${i}">empty</span></td>
+    <td class="opt"><code id="o${i}"></code></td></tr>`).join('');
+
+  const setState = (i, info) => {
+    $('r'+i).textContent = info.raw || '—';
+    const v = $('v'+i);
+    v.className = 'ok ' + (!info.raw ? '' : info.valid ? 'yes' : 'no');
+    v.textContent = !info.raw ? 'empty' : info.valid ? 'valid' : 'incomplete';
+  };
+
+  const inst = [];
+  let current = null;
+
+  function applyLocale(L, first) {
+    current = L;
+    Fieldsmith.setDefaults({ locale: L.id });
+    document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === L.id)));
+    $('boardtitle').textContent = 'Every format, live in ' + L.id;
+    ROWS.forEach((r, i) => {
+      $('n'+i).textContent = r.note(L);
+      $('o'+i).textContent = r.cfg(L);
+      const opts = Object.assign({}, r.opt(L), { locale: L.id, onChange: info => setState(i, info) });
+      if (first) inst[i] = new Fieldsmith('#f'+i, opts);
+      if (!first && r.keep) inst[i].setOptions(opts);
+      else {
+        if (!first) inst[i].setOptions(opts);
+        const s = r.date ? datesFor(L) : r.sample(L);
+        inst[i].setValue(s);
+      }
+      setState(i, { raw: inst[i].getRawValue(), valid: inst[i].isValid() });
+    });
+    try { localStorage.setItem('fieldsmith-locale', L.id); } catch (e) {}
+  }
+
+  $('seg').innerHTML = LOCALES.map(L => `<button type="button" data-id="${esc(L.id)}" aria-pressed="false">${esc(L.id)}<small>${esc(L.name)}</small></button>`).join('');
+  $('seg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    applyLocale(LOCALES.find(L => L.id === b.dataset.id));
+    buildPhone(current);
+  });
+
+  let saved = null;
+  try { saved = localStorage.getItem('fieldsmith-locale'); } catch (e) {}
+  applyLocale(LOCALES.find(L => L.id === saved) || LOCALES[0], true);
+
+  // Phone widget
+  let tel = null;
+  const showTel = () => {
+    if (!tel) return;
+    const n = tel.getNumber();
+    $('pc').textContent = tel.getCountry() + ' · ' + regionName(tel.getCountry());
+    $('pe').textContent = n || '—';
+    $('pv').textContent = n ? (tel.isValid() ? 'yes' : 'not yet') : '—';
+  };
+  let regionName = iso => iso;
+  function buildPhone(L) {
+    const keep = tel ? tel.getNumber() : '+447700900123';
+    if (tel) { tel.destroy(); tel = null; }
+    try { const dn = new Intl.DisplayNames([L.id], { type: 'region' }); regionName = iso => dn.of(iso); } catch (e) {}
+    const pref = [L.cc, 'US', 'GB', 'DE', 'IN', 'BR'].filter((c, i, a) => a.indexOf(c) === i);
+    tel = new Fieldsmith.PhoneInput('#tel', {
+      locale: L.id, country: L.cc, preferredCountries: pref,
+      onChange: showTel, onCountryChange: showTel
+    });
+    tel.setNumber(keep);
+    showTel();
+    const P = [['BS','+1 242 555 0123'],['JE','+44 1534 123456'],['KZ','+7 701 123 4567'],['JP','+81 90 1234 5678'],['NG','+234 803 123 4567'],['AE','+971 50 123 4567'],['BR','+55 11 98765 4321']];
+    $('ptries').innerHTML = '<span>Paste</span>' + P.map(p => `<button type="button" data-n="${esc(p[1])}">${esc(regionName(p[0]))}</button>`).join('');
+  }
+  $('ptries').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tel.setNumber(b.dataset.n); showTel(); } });
+  buildPhone(current);
+
+  // Hero card
+  const NAMES = { visa:'Visa', mastercard:'Mastercard', amex:'Amex', discover:'Discover', diners:'Diners Club', jcb:'JCB', unionpay:'UnionPay', maestro:'Maestro', mir:'Mir', rupay:'RuPay', troy:'Troy', elo:'Elo', hipercard:'Hipercard', unknown:'Card' };
+  const card = $('card');
+  const big = new Fieldsmith('#bigcard', {
+    creditCard: true,
+    onCardType: t => { card.dataset.t = t; $('cbrand').textContent = NAMES[t]; $('ctype').textContent = t; },
+    onChange: ({ value, raw, valid }) => {
+      $('cnum').textContent = value || '•••• •••• •••• ••••';
+      $('craw').textContent = raw || '—';
+      $('cvalid').textContent = raw ? (valid ? 'pass' : 'fail') : '—';
+    }
+  });
+  const TRIES = [['Visa','4111111111111111'],['Amex','378282246310005'],['UnionPay','6200000000000005'],['RuPay','6521000000000000'],['Mir','2200000000000004'],['Troy','9792030000000000'],['Elo','6362970000457013']];
+  $('tries').insertAdjacentHTML('beforeend', TRIES.map(t => `<button type="button" data-n="${t[1]}">${esc(t[0])}</button>`).join(''));
+  $('tries').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { big.setValue(b.dataset.n); $('bigcard').focus(); } });
+  big.setValue('4111111111111111');
+
+  const API = [
+    ['new Fieldsmith(el, options)', 'Bind to an input. el is a selector or an element.'],
+    ['.getValue()', 'What the user sees: "(212) 555-0123".'],
+    ['.getRawValue()', 'What you store: digits for cards, "1234.5" for amounts, E.164 for phones.'],
+    ['.setValue(v)', 'Set from code. Numbers are accepted in number and currency modes.'],
+    ['.isValid()', 'Luhn for cards, mod-97 for IBAN, check digits for national IDs, real calendar dates, min/max for numbers.'],
+    ['.setOptions(o)', 'Change any option live. Switching locale or currency keeps the amount.'],
+    ['onCountryChange(iso)', 'Phone fields: called when the country changes, by typing or by choice.'],
+    ['.getCardType()', 'visa, mastercard, amex, discover, diners, jcb, unionpay, maestro, mir, rupay, troy, elo, hipercard or unknown.'],
+    ['.getDate() / .getISOString()', 'A Date object, or "2026-11-28", once a date is complete.'],
+    ['.destroy()', 'Remove all listeners.'],
+    ['onChange({ value, raw, valid })', 'Called on every change.'],
+    ['onMeta(meta)', 'Card network, phone country, IBAN country or ID country, when it changes.'],
+    ['rawTarget', 'Mirror the raw value into a hidden input for plain form posts.'],
+    ['new Fieldsmith.PhoneInput(el, options)', 'Phone field with a searchable country picker: flags, localized names, preferred countries, keyboard and screen-reader support.'],
+    ['.getNumber() / .setNumber(v)', 'E.164 out ("+447700900123"); national or international in, switching country when needed.'],
+    ['.getCountry() / .setCountry(iso)', 'Detected or chosen country. Changing it keeps the digits already typed.'],
+    ['Fieldsmith.detectCountry(number)', '"+1 242 555 0123" → "BS". Shared codes such as +1, +7 and +44 are resolved by the digits that follow.'],
+    ['Fieldsmith.usePhoneLibrary(lib)', 'Hand phone formatting and validation to libphonenumber-js for carrier-exact results.'],
+    ['Fieldsmith.format / raw / isValid', 'Same engine without a DOM. Accepts options or a preset name.'],
+    ['Fieldsmith.localeInfo(locale)', 'Separators, grouping, date order and region that Fieldsmith derived from Intl.'],
+    ['Fieldsmith.register(name, factory)', 'Add your own format with raw, format, value and valid.'],
+    ['Fieldsmith.auto()', 'Start every [data-fieldsmith] element on the page.']
+  ];
+  $('apirows').innerHTML = API.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+  $('foot').textContent = 'Fieldsmith ' + Fieldsmith.version + ', MIT licensed. All evergreen browsers; locale data comes from the browser\'s own Intl.';
+
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied'; }
+    catch (e) { b.textContent = 'Copy failed'; }
+    setTimeout(() => b.textContent = 'Copy', 1600);
+  }));
+}
+</script>
+</body>
+</html>

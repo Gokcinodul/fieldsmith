@@ -1,0 +1,58 @@
+{
+  "name": "fieldsmith",
+  "version": "1.0.0",
+  "description": "Format input fields as users type: credit cards, phone numbers for every country with a searchable country picker, locale-aware numbers, currency and dates, IBAN, national IDs and custom patterns. Zero dependencies.",
+  "keywords": [
+    "input",
+    "format",
+    "mask",
+    "formatter",
+    "credit-card",
+    "phone",
+    "intl-tel-input",
+    "country-picker",
+    "currency",
+    "i18n",
+    "locale",
+    "iban",
+    "cleave"
+  ],
+  "homepage": "https://__OWNER__.github.io/__REPO__/",
+  "bugs": {
+    "url": "https://github.com/__OWNER__/__REPO__/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/__OWNER__/__REPO__.git"
+  },
+  "license": "MIT",
+  "main": "dist/fieldsmith.js",
+  "module": "dist/fieldsmith.mjs",
+  "types": "types/fieldsmith.d.ts",
+  "unpkg": "dist/fieldsmith.js",
+  "jsdelivr": "dist/fieldsmith.js",
+  "exports": {
+    ".": {
+      "types": "./types/fieldsmith.d.ts",
+      "import": "./dist/fieldsmith.mjs",
+      "require": "./dist/fieldsmith.js"
+    }
+  },
+  "files": [
+    "dist",
+    "types",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "build:demo": "node scripts/build.js && node scripts/build-demo.js",
+    "test": "node scripts/build.js && node --test test/fieldsmith.test.js",
+    "set-repo": "node scripts/set-repo.js",
+    "prepublishOnly": "npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
