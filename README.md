@@ -4,6 +4,7 @@
 [![npm](https://img.shields.io/npm/v/fieldsmith.svg)](https://www.npmjs.com/package/fieldsmith)
 [![gzip size](https://img.shields.io/badge/gzip-21%20KB-blue.svg)](dist/fieldsmith.js)
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/sponsor-%E2%9D%A4-db61a2.svg?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Gokcinodul)
 
 **Format input fields as users type, for every locale.** · [Live demo](https://Gokcinodul.github.io/fieldsmith/) · Developed by **Ruubiko**
 
@@ -236,6 +237,10 @@ Fieldsmith is developed and maintained by **Ruubiko**.
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Gokcinodul/fieldsmith/main/assets/ruubiko-logo-light.png">
   <img src="https://raw.githubusercontent.com/Gokcinodul/fieldsmith/main/assets/ruubiko-logo-dark.png" alt="Ruubiko" width="180">
 </picture>
+
+## Sponsor
+
+If Fieldsmith saves you time, you can support its development on [GitHub Sponsors](https://github.com/sponsors/Gokcinodul).
 
 ## License
 
