@@ -1,11 +1,11 @@
 # Fieldsmith
 
-[![CI](https://github.com/__OWNER__/__REPO__/actions/workflows/ci.yml/badge.svg)](https://github.com/__OWNER__/__REPO__/actions/workflows/ci.yml)
+[![CI](https://github.com/Gokcinodul/fieldsmith/actions/workflows/ci.yml/badge.svg)](https://github.com/Gokcinodul/fieldsmith/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/fieldsmith.svg)](https://www.npmjs.com/package/fieldsmith)
 [![gzip size](https://img.shields.io/badge/gzip-21%20KB-blue.svg)](dist/fieldsmith.js)
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Format input fields as users type, for every locale.** · [Live demo](https://__OWNER__.github.io/__REPO__/)
+**Format input fields as users type, for every locale.** · [Live demo](https://Gokcinodul.github.io/fieldsmith/)
 
 Credit cards, phone numbers for every country (with a searchable country picker), locale-aware numbers, currency and dates, IBAN, national IDs and your own patterns. One file, zero dependencies, about 21 KB gzipped, TypeScript types included.
 

@@ -5,8 +5,8 @@ Thanks for helping. Most useful contributions are corrections to country data: a
 ## Setup
 
 ```bash
-git clone https://github.com/__OWNER__/__REPO__.git
-cd __REPO__
+git clone https://github.com/Gokcinodul/fieldsmith.git
+cd fieldsmith
 npm test            # builds dist/ and runs the suite; no dependencies to install
 npm run build:demo  # rebuilds demo/index.html; open it in a browser
 ```
